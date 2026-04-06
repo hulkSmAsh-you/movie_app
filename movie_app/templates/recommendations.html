@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations - MovieRecommender{% endblock %}
+
+{% block content %}
+<div class="container recommendations-container">
+    <div class="section-header">
+        <h2>✨ Personalized Recommendations</h2>
+    </div>
+
+    <div class="user-stats-bar">
+        <div class="stat">
+            <span class="stat-value">{{ stats.total_movies }}</span>
+            <span class="stat-label">Movies Rated</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value">{{ "%.1f"|format(stats.average_rating) }}</span>
+            <span class="stat-label">Avg Rating</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value">{{ stats.highest_rating }}</span>
+            <span class="stat-label">Highest Rated</span>
+        </div>
+    </div>
+
+    {% if recommendations %}
+        <div class="movie-grid">
+            {% for rec in recommendations %}
+                <div class="movie-card recommended">
+                    <a href="/movie/{{ rec.tmdb_id }}" class="movie-poster">
+                        <img src="https://image.tmdb.org/t/p/w500{{ rec.poster_path }}" alt="{{ rec.title }}" onerror="this.src='/static/placeholder.png'">
+                        <div class="overlay">
+                            <div class="rating">⭐ {{ "%.1f"|format(rec.vote_average) }}</div>
+                            <div class="recommendation-badge">Recommended</div>
+                        </div>
+                    </a>
+                    <div class="movie-info">
+                        <h3><a href="/movie/{{ rec.tmdb_id }}">{{ rec.title }}</a></h3>
+                        <p class="reason">{{ rec.reason }}</p>
+                        <div class="recommendation-score">
+                            <span>Match Score: {{ "%.1f"|format(rec.score) }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Not enough data to generate recommendations yet.</p>
+            <p>Rate a few movies to get started!</p>
+            <a href="/search" class="btn btn-primary">Start Rating Movies</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .recommendations-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .user-stats-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        color: white;
+    }
+
+    .stat {
+        text-align: center;
+    }
+
+    .stat-value {
+        display: block;
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        display: block;
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    .recommendation-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        margin-top: 0.5rem;
+    }
+
+    .recommendation-score {
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid #eee;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .movie-card.recommended {
+        border: 2px solid #667eea;
+    }
+</style>
+{% endblock %}

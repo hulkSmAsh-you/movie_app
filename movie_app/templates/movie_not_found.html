@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Movie Not Found - MovieRecommender{% endblock %}
+
+{% block content %}
+<div class="movie-not-found-container">
+    <div class="not-found-content">
+        <div class="not-found-icon">
+            🎬❌
+        </div>
+        <h1>Movie Not Found</h1>
+        <p class="not-found-message">
+            Sorry, we couldn't find the movie you're looking for.
+        </p>
+        <p class="not-found-details">
+            The movie might have been removed from our database or the ID might be incorrect.
+        </p>
+
+        <div class="not-found-actions">
+            <a href="/" class="btn btn-primary">← Back to Home</a>
+            <a href="/search" class="btn btn-secondary">🔍 Search Movies</a>
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <div class="user-suggestions">
+            <h3>Try these instead:</h3>
+            <div class="suggestion-links">
+                <a href="/genres" class="suggestion-link">Browse by Genre</a>
+                <a href="/profile" class="suggestion-link">View Your Ratings</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.movie-not-found-container {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.not-found-content {
+    text-align: center;
+    max-width: 600px;
+    background: var(--dark);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.not-found-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.8;
+}
+
+.not-found-content h1 {
+    color: var(--primary);
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    font-weight: bold;
+}
+
+.not-found-message {
+    color: #ffffff;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+}
+
+.not-found-details {
+    color: #cccccc;
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    opacity: 0.8;
+}
+
+.not-found-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.not-found-actions .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    min-width: 140px;
+}
+
+.user-suggestions {
+    border-top: 1px solid var(--border);
+    padding-top: 2rem;
+    margin-top: 2rem;
+}
+
+.user-suggestions h3 {
+    color: #ffffff;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+}
+
+.suggestion-links {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.suggestion-link {
+    color: var(--primary);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.suggestion-link:hover {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .not-found-content {
+        padding: 2rem 1rem;
+    }
+
+    .not-found-content h1 {
+        font-size: 2rem;
+    }
+
+    .not-found-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .suggestion-links {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+</style>
+{% endblock %}

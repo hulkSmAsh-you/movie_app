@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>🎬 MovieRecommender</h1>
+        {% if current_user.is_authenticated %}
+            <p>Personalized recommendations based on your taste</p>
+        {% else %}
+            <p>Discover and rate movies. Get personalized recommendations.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if current_user.is_authenticated %}
+    <!-- User Logged In - Show Recommendations -->
+    <div class="container">
+        <div class="section-header">
+            {% if has_ratings %}
+                <h2>✨ Recommended For You</h2>
+            {% else %}
+                <h2>🎬 Popular Movies</h2>
+                <p>Start rating movies to get personalized recommendations!</p>
+            {% endif %}
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ user_stats.total_movies }}</span>
+                    <span class="stat-label">Movies Rated</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ "%.1f"|format(user_stats.average_rating) }}</span>
+                    <span class="stat-label">Avg Rating</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="movie-grid">
+            {% for rec in recommendations %}
+                    <div class="movie-card">
+                        <a href="/movie/{{ rec.id }}" class="movie-link">
+                            <div class="movie-poster-placeholder">
+                                <span>🎬</span>
+                            </div>
+                        </a>
+                        <div class="movie-info">
+                            <h3><a href="/movie/{{ rec.id }}">{{ rec.title }}</a></h3>
+                            <p class="reason">{{ rec.reason }}</p>
+                            <p class="score">Score: {{ "%.1f"|format(rec.score) }}</p>
+                            {% if rec.genre %}
+                                <p class="genre">{{ rec.genre }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+    </div>
+{% else %}
+    <!-- Not Logged In - Show Popular Movies -->
+    <div class="container">
+        <h2>🔥 Popular Movies</h2>
+        
+        {% if movies %}
+            <div class="movie-grid">
+                {% for movie in movies %}
+                    <div class="movie-card">
+                        <a href="/movie/{{ movie.id }}" class="movie-link">
+                            <div class="movie-poster-placeholder">
+                                <span>🎬</span>
+                            </div>
+                        </a>
+                        <div class="movie-info">
+                            <h3><a href="/movie/{{ movie.id }}">{{ movie.title }}</a></h3>
+                            <p class="description">{{ movie.description[:100] }}...</p>
+                            {% if movie.genre %}
+                                <p class="genre">{{ movie.genre }}</p>
+                            {% endif %}
+                            {% if movie.release_year %}
+                                <p class="release-date">{{ movie.release_year }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+                <div class="pagination">
+                    {% if current_page > 1 %}
+                        <a href="?page=1" class="page-btn">« First</a>
+                        <a href="?page={{ current_page - 1 }}" class="page-btn">‹ Prev</a>
+                    {% endif %}
+                    
+                    <span class="page-info">Page {{ current_page }} of {{ total_pages }}</span>
+                    
+                    {% if current_page < total_pages %}
+                        <a href="?page={{ current_page + 1 }}" class="page-btn">Next ›</a>
+                        <a href="?page={{ total_pages }}" class="page-btn">Last »</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="cta-section">
+            <h3>Ready to get started?</h3>
+            <a href="/register" class="btn btn-primary">Sign Up</a>
+            <a href="/login" class="btn btn-secondary">Log In</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MovieRecommender{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">🎬 MovieRecommender</a>
+            
+            <form action="/search" method="GET" class="search-form">
+                <input type="text" name="q" placeholder="Search movies..." required>
+                <button type="submit">Search</button>
+            </form>
+            
+            <div class="navbar-menu">
+                <a href="/genres" class="nav-link">Genres</a>
+                
+                {% if current_user.is_authenticated %}
+                    <a href="/add-movie" class="nav-link">➕ Add Movie</a>
+                    <a href="/recommendations" class="nav-link">✨ For You</a>
+                    <a href="/profile" class="nav-link">👤 Profile</a>
+                    <a href="/logout" class="nav-link logout">Logout</a>
+                {% else %}
+                    <a href="/login" class="nav-link">Login</a>
+                    <a href="/register" class="nav-link btn btn-small">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                    <button class="alert-close" onclick="this.parentElement.style.display='none';">&times;</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+        <p>&copy; 2024 MovieRecommender. Share and discover movies with the community.</p>
+    </footer>
+
+    <script>
+        // Close alerts
+        document.querySelectorAll('.alert-close').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.parentElement.style.display = 'none';
+            });
+        });
+
+        // Auto-close alerts after 5 seconds
+        document.querySelectorAll('.alert').forEach(alert => {
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

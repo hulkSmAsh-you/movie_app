@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Genres - MovieRecommender{% endblock %}
+
+{% block content %}
+<div class="container genres-container">
+    <div class="page-header">
+        <h2>🎭 Browse by Genre</h2>
+        <p>Explore movies by category</p>
+    </div>
+
+    {% if genres %}
+        <div class="genres-grid">
+            {% for genre_id, genre_name in genres.items() %}
+                <a href="/genre/{{ genre_id }}" class="genre-card">
+                    <div class="genre-name">{{ genre_name }}</div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Unable to load genres. Please try again later.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .genres-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-header h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .genres-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .genre-card {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        text-decoration: none;
+        color: white;
+        font-weight: bold;
+        font-size: 1.1rem;
+        text-align: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .genre-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .genre-name {
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 768px) {
+        .genres-grid {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        }
+
+        .genre-card {
+            padding: 1.5rem 1rem;
+            font-size: 1rem;
+        }
+    }
+</style>
+{% endblock %}

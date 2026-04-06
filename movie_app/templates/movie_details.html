@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - MovieRecommender{% endblock %}
+
+{% block content %}
+<div class="movie-details-container">
+    <div class="movie-header">
+        <div class="movie-poster-large">
+            <div class="movie-poster-placeholder-large">
+                <span>🎬</span>
+            </div>
+        </div>
+        <div class="movie-meta">
+            <h1>{{ movie.title }}</h1>
+            {% if movie.release_year %}
+                <p class="release-year">{{ movie.release_year }}</p>
+            {% endif %}
+            <p class="overview">{{ movie.description }}</p>
+
+            <div class="movie-details-info">
+                {% if movie.genre %}
+                    <p><strong>Genres:</strong> {{ movie.genre }}</p>
+                {% endif %}
+                <p><strong>Added by:</strong> {{ movie.user.username }}</p>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                <!-- User Actions -->
+                <div class="user-actions">
+                </div>
+
+                <!-- Rating Section -->
+                <div class="rating-section">
+                    {% if user_rating %}
+                        <h3>Your Rating</h3>
+                        <form method="POST" action="/movie/{{ movie.id }}/rate" class="rating-form">
+                            <div class="form-group">
+                                <label for="score">Update Rating:</label>
+                                <div class="rating-input">
+                                    <select id="score" name="score">
+                                        {% for i in range(1, 11) %}
+                                            <option value="{{ i }}" {% if user_rating.score == i %}selected{% endif %}>
+                                                {{ i }}/10
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-small">Update</button>
+                                </div>
+                            </div>
+                        </form>
+                    {% else %}
+                        <h3>Rate This Movie</h3>
+                        <form method="POST" action="/movie/{{ movie.id }}/rate" class="rating-form">
+                            <div class="form-group">
+                                <label for="score">Your Rating:</label>
+                                <div class="rating-input">
+                                    <select id="score" name="score" required>
+                                        <option value="">Select a rating...</option>
+                                        {% for i in range(1, 11) %}
+                                            <option value="{{ i }}">{{ i }}/10</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">Rate</button>
+                                </div>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <!-- Review Section -->
+                <div class="review-section">
+                    {% if user_review %}
+                        <h3>Your Review</h3>
+                        <div class="existing-review">
+                            <h4>{{ user_review.title }}</h4>
+                            <p>{{ user_review.content }}</p>
+                        </div>
+                    {% endif %}
+
+                    <h3>{% if user_review %}Update{% else %}Write{% endif %} a Review</h3>
+                    <form method="POST" action="/movie/{{ movie.id }}/review" class="review-form">
+                        <div class="form-group">
+                            <label for="title">Review Title</label>
+                            <input type="text" id="title" name="title" placeholder="Summarize your thoughts..." value="{{ user_review.title if user_review else '' }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="content">Your Review</label>
+                            <textarea id="content" name="content" rows="6" placeholder="Write your detailed review..." required>{{ user_review.content if user_review else '' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">{% if user_review %}Post{% else %}Post{% endif %} Review</button>
+                    </form>
+                </div>
+            {% elif not current_user.is_authenticated %}
+                <p class="login-prompt"><a href="/login">Login</a> to rate and review this movie.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- All Reviews Section -->
+    {% if reviews %}
+        <div class="reviews-section">
+            <h2>Community Reviews</h2>
+            {% for review in reviews %}
+                <div class="review-card">
+                    <h4>{{ review.title }}</h4>
+                    <p class="review-author">By {{ review.user.username }}</p>
+                    <p class="review-date">{{ review.created_at.strftime('%B %d, %Y') }}</p>
+                    <p class="review-content">{{ review.content }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .movie-details-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .movie-header {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .movie-poster-large {
+        flex-shrink: 0;
+        width: 300px;
+    }
+
+    .movie-poster-placeholder-large {
+        width: 100%;
+        aspect-ratio: 2/3;
+        background: var(--secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        color: var(--primary);
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .movie-meta h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .release-year {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .rating-badge {
+        margin: 1rem 0;
+        padding: 0.5rem;
+        background: #f0f0f0;
+        border-radius: 4px;
+        display: inline-block;
+    }
+
+    .tmdb-rating {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .overview {
+        line-height: 1.6;
+        margin: 1rem 0;
+    }
+
+    .movie-details-info {
+        margin: 1rem 0;
+    }
+
+    .movie-details-info p {
+        margin: 0.5rem 0;
+    }
+
+    .user-actions {
+        margin: 1rem 0;
+    }
+
+    .rating-section, .review-section {
+        margin: 2rem 0;
+        padding: 1rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+    }
+
+    .rating-input, .rating-form, .review-form {
+        margin-top: 1rem;
+    }
+
+    .rating-input {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .rating-input select {
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    .reviews-section {
+        margin-top: 3rem;
+    }
+
+    .review-card {
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: #f9f9f9;
+        border-left: 4px solid #007bff;
+        border-radius: 4px;
+    }
+
+    .review-card h4 {
+        margin-top: 0;
+    }
+
+    .review-author, .review-date {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .review-content {
+        margin-top: 0.5rem;
+        line-height: 1.6;
+    }
+
+    .login-prompt {
+        padding: 1rem;
+        background: #e3f2fd;
+        border-radius: 4px;
+        margin: 1rem 0;
+    }
+
+    .inline-form {
+        display: inline;
+    }
+
+    @media (max-width: 768px) {
+        .movie-header {
+            grid-template-columns: 1fr;
+        }
+
+        .movie-meta h1 {
+            font-size: 1.8rem;
+        }
+
+        .rating-input {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}

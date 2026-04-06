@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - FLASK_ENV=development
+      - TMDB_API_KEY=${TMDB_API_KEY}
+      - SECRET_KEY=dev-secret-key-change-in-production
+    volumes:
+      - .:/app
+    command: python app.py

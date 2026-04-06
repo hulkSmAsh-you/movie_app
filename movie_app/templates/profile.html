@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - MovieRecommender{% endblock %}
+
+{% block content %}
+<div class="container profile-container">
+    <div class="profile-header">
+        <h2>👤 {{ current_user.username }}'s Profile</h2>
+        <p class="user-email">{{ current_user.email }}</p>
+    </div>
+
+    <div class="profile-stats">
+        <div class="stat-card">
+            <h3>{{ stats.total_movies }}</h3>
+            <p>Movies Rated</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ "%.1f"|format(stats.average_rating) }}</h3>
+            <p>Average Rating</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.highest_rating }}</h3>
+            <p>Highest Rating</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.lowest_rating }}</h3>
+            <p>Lowest Rating</p>
+        </div>
+    </div>
+
+    <div class="profile-section">
+        <h3>📽️ Your Rated Movies</h3>
+        
+        {% if ratings.items %}
+            <div class="ratings-list">
+                {% for rating in ratings.items %}
+                    <div class="rating-item">
+                        <div class="rating-poster">
+                            <img src="https://image.tmdb.org/t/p/w200{{ rating.movie.poster_path }}" alt="{{ rating.movie.title }}" onerror="this.src='/static/placeholder.png'">
+                        </div>
+                        <div class="rating-info">
+                            <h4><a href="/movie/{{ rating.movie.tmdb_id }}">{{ rating.movie.title }}</a></h4>
+                            <p class="rating-date">Rated: {{ rating.created_at.strftime('%B %d, %Y') }}</p>
+                            <div class="rating-score">
+                                <span class="stars">{{ '⭐' * rating.score }}</span>
+                                <span class="score-text">{{ rating.score }}/10</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if ratings.total > 0 %}
+                <div class="pagination">
+                    {% if ratings.has_prev %}
+                        <a href="?page=1" class="page-btn">« First</a>
+                        <a href="?page={{ ratings.prev_num }}" class="page-btn">‹ Prev</a>
+                    {% endif %}
+                    
+                    <span class="page-info">Page {{ ratings.page }} of {{ ratings.pages }}</span>
+                    
+                    {% if ratings.has_next %}
+                        <a href="?page={{ ratings.next_num }}" class="page-btn">Next ›</a>
+                        <a href="?page={{ ratings.pages }}" class="page-btn">Last »</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <p>You haven't rated any movies yet.</p>
+                <a href="/search" class="btn btn-primary">Search Movies</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .profile-header h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .user-email {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card h3 {
+        font-size: 2rem;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .stat-card p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .profile-section {
+        margin-top: 2rem;
+    }
+
+    .profile-section h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .ratings-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .rating-item {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 1.5rem;
+        padding: 1rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+        align-items: start;
+    }
+
+    .rating-poster img {
+        width: 100%;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .rating-info h4 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+    }
+
+    .rating-info a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+    .rating-info a:hover {
+        text-decoration: underline;
+    }
+
+    .rating-date {
+        color: #999;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .rating-score {
+        margin-top: 1rem;
+    }
+
+    .stars {
+        font-size: 1.2rem;
+        margin-right: 1rem;
+    }
+
+    .score-text {
+        font-weight: bold;
+        color: #666;
+    }
+
+    @media (max-width: 768px) {
+        .rating-item {
+            grid-template-columns: 80px 1fr;
+        }
+
+        .profile-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}

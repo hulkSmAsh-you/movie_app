@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ genre_name }} Movies - MovieRecommender{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-header">
+        <h2>🎬 {{ genre_name }}</h2>
+        <a href="/genres" class="btn btn-secondary">← Back to Genres</a>
+    </div>
+
+    {% if movies %}
+        <div class="movie-grid">
+            {% for movie in movies %}
+                <div class="movie-card">
+                    <a href="/movie/{{ movie.id }}" class="movie-poster">
+                        <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" alt="{{ movie.title }}" onerror="this.src='/static/placeholder.png'">
+                        <div class="overlay">
+                            <div class="rating">⭐ {{ "%.1f"|format(movie.vote_average) }}</div>
+                        </div>
+                    </a>
+                    <div class="movie-info">
+                        <h3><a href="/movie/{{ movie.id }}">{{ movie.title }}</a></h3>
+                        <p class="overview">{{ movie.overview[:100] }}...</p>
+                        <p class="release-date">{{ movie.release_date[:4] if movie.release_date else 'N/A' }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+            <div class="pagination">
+                {% if current_page > 1 %}
+                    <a href="?page=1" class="page-btn">« First</a>
+                    <a href="?page={{ current_page - 1 }}" class="page-btn">‹ Prev</a>
+                {% endif %}
+                
+                <span class="page-info">Page {{ current_page }} of {{ total_pages }}</span>
+                
+                {% if current_page < total_pages %}
+                    <a href="?page={{ current_page + 1 }}" class="page-btn">Next ›</a>
+                    <a href="?page={{ total_pages }}" class="page-btn">Last »</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <p>No movies found in this genre.</p>
+            <a href="/genres" class="btn btn-primary">Browse other genres</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
